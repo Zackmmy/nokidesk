@@ -31,11 +31,17 @@ jobs:
           arch: 'android'
           setup-python: 'false'
 
+      - name: Install compatible Android NDK (21.4)
+        run: |
+          yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager "ndk;21.4.7075529" > /dev/null
+          echo "ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/21.4.7075529" >> $GITHUB_ENV
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/21.4.7075529" >> $GITHUB_ENV
+
       - name: Build APK
         working-directory: NokiDesk_QT5
         run: |
           mkdir -p build && cd build
-          qmake ../nokidesk.pro
+          qmake ../nokidesk.pro ANDROID_ABIS="arm64-v8a"
           make -j$(nproc)
           make install INSTALL_ROOT=android-build
           SETTINGS_FILE=$(ls android-*-deployment-settings.json | head -n 1)
